@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Личный кабинет</title>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="user-info" id="userName">Имя пользователя</div>
+        <button onclick="window.location.href='index1.html'">Вернуться на главную</button>
+        <button onclick="clearHistory()" style="margin-left: 10px;">Очистить историю</button>
+    </nav>
+    
+    <main class="cabinet-content">
+        <h1>История поиска</h1>
+        
+        <section class="history-panels">
+            <div class="panel-left">
+                <p>Промты</p>
+                <ul id="promptsHistory">
+                    <li>История поиска промтов</li>
+                </ul>
+            </div>
+            
+            <div class="panel-right">
+                <p>Нейросети</p>
+                <ul id="neuralHistory">
+                    <li>История поиска нейросетей</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('clickHistory')) || [];
+            const promptsList = document.getElementById('promptsHistory');
+            const neuralList = document.getElementById('neuralHistory');
+
+            promptsList.innerHTML = '';
+            neuralList.innerHTML = '';
+
+            if (history.length === 0) {
+                promptsList.innerHTML = '<li>История пуста</li>';
+                neuralList.innerHTML = '<li>История пуста</li>';
+                return;
+            }
+
+            history.forEach(item => {
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = item.url;
+                link.textContent = item.title;
+                link.target = '_blank';
+                li.appendChild(link);
+                
+                if (item.type === 'prompt') {
+                    promptsList.appendChild(li);
+                } else if (item.type === 'neural') {
+                    neuralList.appendChild(li);
+                }
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Очистить всю историю переходов?')) {
+                localStorage.removeItem('clickHistory');
+                loadHistory();
+            }
+        }
+
+        function updateUserName() {
+            const user = localStorage.getItem('currentUser');
+            const userNameSpan = document.getElementById('userName');
+            if (user) {
+                userNameSpan.textContent = user;
+            } else {
+                userNameSpan.textContent = 'Гость';
+                window.location.href = 'autizm.html';
+            }
+        }
+
+        updateUserName();
+        loadHistory();
+    </script>
+    <script>
+        // Отображение имени пользователя
+        function updateUserName() {
+            const user = localStorage.getItem('currentUser');
+            const userNameSpan = document.querySelector('.user-info');
+            if (user) {
+                userNameSpan.textContent = user;
+            } else {
+                userNameSpan.textContent = 'Гость';
+                window.location.href = 'autizm.html';
+            }
+        }
+        updateUserName();
+    
+        // Сохранение клика по ссылке
+        function saveClick(url, title, type) {
+            const history = JSON.parse(localStorage.getItem('clickHistory')) || [];
+            history.unshift({ url, title, type, timestamp: Date.now() });
+            // Ограничим историю 50 записями
+            if (history.length > 50) history.pop();
+            localStorage.setItem('clickHistory', JSON.stringify(history));
+            alert(`Ссылка сохранена в историю (${type === 'prompt' ? 'Промт' : 'Нейросеть'})`);
+        }
+    
+        // Обработчик кликов по ссылкам в разделах "Промты" и "Нейросети"
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+    
+            // Определяем, в каком разделе находится ссылка
+            const promptsSection = link.closest('.prompts-section');
+            const neuralSection = link.closest('.neural-networks-section');
+            
+            if (promptsSection) {
+                // Для промтов: текст ссылки
+                let title = link.textContent.trim();
+                if (!title || title === 'ССЫЛКА НА СТАТЬЮ') {
+                    title = link.href;
+                }
+                saveClick(link.href, title, 'prompt');
+            } 
+            else if (neuralSection) {
+                // Для нейросетей: ищем название в h3, которое находится перед ссылкой
+                const article = link.closest('article');
+                let title = '';
+                if (article) {
+                    const h3 = article.querySelector('h3');
+                    if (h3) title = h3.textContent.trim();
+                }
+                if (!title) title = link.textContent.trim();
+                saveClick(link.href, title, 'neural');
+            }
+        });
+    </script>
+</body>
+</html>

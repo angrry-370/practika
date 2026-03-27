@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Главная страница</title>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="user-info" id="userName">Имя пользователя</div>
+        <button onclick="window.location.href='lk.html'">Личный кабинет</button>
+        <button onclick="logout()" style="margin-left: 10px;">Войти</button>
+    </nav>
+    
+    <main class="home-content">
+        <section class="hero-section">
+            <h1>Гид по нейросетям</h1>
+        </section>
+        
+        <section class="buttons-section">
+            <div class="button-container">
+                <button onclick="window.location.href='polezni_materiali.html'">Инженер</button>
+                <button onclick="window.location.href='ingeneer.html'">Менеджер</button>
+            </div>
+            <div class="button-container">
+                <button onclick="window.location.href='sbili_sobaku_grafika.html'">Графика</button>
+                <button onclick="window.location.href='suki_iz_jopi_zvuk.html'">Звук</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function updateUserName() {
+            const user = localStorage.getItem('currentUser');
+            const userNameSpan = document.getElementById('userName');
+            if (user) {
+                userNameSpan.textContent = user;
+            } else {
+                userNameSpan.textContent = 'Гость';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'autizm.html';
+        }
+
+        // Проверка авторизации: если нет пользователя, перенаправляем на логин
+        if (!localStorage.getItem('currentUser')) {
+            window.location.href = 'autizm.html';
+        } else {
+            updateUserName();
+        }
+    </script>
+</body>
+</html>
